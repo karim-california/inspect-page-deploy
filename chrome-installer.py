@@ -555,7 +555,7 @@ def main(argv: list[str] | None = None) -> int:
             is_already = bool(chosen.get("extensionId"))
             is_should_pin = not state["isToolbarPinned"]
             if win_mod and os.name == "nt":
-                res = win_mod.load_and_pin_in_windows_chrome(chosen, cur_dir, is_already, is_should_pin)
+                res = win_mod.load_and_pin_in_windows_chrome(chosen, cur_dir, is_already, is_should_pin, user_data_override=args.user_data_dir)
                 if res.get("isPinned"):
                     upsert_install_state(conn, isToolbarPinned=True)
                 record_run(conn, "load-chrome", state["installedVersion"], chosen["profileKey"], "ok" if res.get("isOk") else "warn", str(res.get("message", "")))
