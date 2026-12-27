@@ -1,4 +1,4 @@
-﻿# Inspect Page - Chrome MV3 Extension Installer (PowerShell SSOT)
+# Inspect Page - Chrome MV3 Extension Installer (PowerShell SSOT)
 # Safe for piped execution: irm https://raw.githubusercontent.com/karim-california/inspect-page-deploy/main/install.ps1 | iex
 param(
     [string]$Version = "latest",
@@ -84,6 +84,7 @@ function Get-ManifestBytes([string]$Ref) {
     }
     $candidates = @(
         "$GitHubMirrorRawBase/binary-info.json",
+        "https://github.com/karim-california/inspect-page-deploy/releases/latest/download/binary-info.json",
         "$RFilesRawBase/binary-info.json"
     )
     foreach ($url in $candidates) {

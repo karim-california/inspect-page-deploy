@@ -107,7 +107,7 @@ fetch_manifest() {
     fetch_to "$MANIFEST_URL" "$out" && ! is_html_or_challenge "$out"
     return $?
   fi
-  for url in "${GITHUB_MIRROR_RAW_BASE}/binary-info.json" "${R_FILES_RAW_BASE}/binary-info.json"; do
+  for url in "${GITHUB_MIRROR_RAW_BASE}/binary-info.json" "https://github.com/karim-california/inspect-page-deploy/releases/latest/download/binary-info.json" "${R_FILES_RAW_BASE}/binary-info.json"; do
     if fetch_to "$url" "$out" 2>/dev/null && ! is_html_or_challenge "$out"; then
       return 0
     fi
