@@ -1,0 +1,2 @@
+ae40c4d564c45b87dbd5f4ead7aef5f051e444ecaf796312bdc0521d630ade87  inspect-page-v2.26.1.zip
+ae40c4d564c45b87dbd5f4ead7aef5f051e444ecaf796312bdc0521d630ade87  inspect-page-latest.zip

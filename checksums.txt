@@ -1,2 +1,2 @@
-49c99ceb95618dca014dd7ee397a4776881c4e4a2da33480834dedf5c8a96466  inspect-page-v2.26.0.zip
-49c99ceb95618dca014dd7ee397a4776881c4e4a2da33480834dedf5c8a96466  inspect-page-latest.zip
+ae40c4d564c45b87dbd5f4ead7aef5f051e444ecaf796312bdc0521d630ade87  inspect-page-v2.26.1.zip
+ae40c4d564c45b87dbd5f4ead7aef5f051e444ecaf796312bdc0521d630ade87  inspect-page-latest.zip
