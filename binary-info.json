@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "project": "inspect-page",
+  "displayName": "Inspect Page",
+  "artifactKind": "chrome-extension",
+  "manifestVersion": 3,
+  "latest": "2.25.0",
+  "version": "2.25.0",
+  "releaseDate": "2026-12-27T13:18:40Z",
+  "assetName": "inspect-page-v2.25.0.zip",
+  "assetUrl": "https://raw.githubusercontent.com/karim-california/inspect-page-deploy/main/releases/v2.25.0/inspect-page-v2.25.0.zip",
+  "latestZipUrl": "https://raw.githubusercontent.com/karim-california/inspect-page-deploy/main/inspect-page-latest.zip",
+  "sizeBytes": 514528,
+  "sha256": "837e9fb4120db48bc1abd7427a52938c5a7996941e04522c75205678ae2c4381",
+  "checksumUrl": "https://raw.githubusercontent.com/karim-california/inspect-page-deploy/main/releases/v2.25.0/checksums.txt",
+  "companionChecksums": {
+    "install.ps1": "9589b6d9fda1969090db1b9f0a20d14c32235eee5ac65dd4ae74544d8e347e11",
+    "install.sh": "425036c16e354f4344638ee78e5692e0b54a059cf7904a041891875b72dc5676",
+    "chrome-installer.py": "d12a3d23be3185c59cd1a65e224d694e49aabc47c9a81b449508da7c6f7a0928",
+    "chrome-pin-win.py": "e12ab32b87533f90355f6af3d343452ec96f2cdc027a3bf9352f15c312a43c3d",
+    "manage-inspect-page.ps1": "86b126c0a76ddf4f5974f59993cadea296a421faeebfe9bf4adc4f07dd54b610",
+    "manage-inspect-page.sh": "b62879c8aa28179a1844239418e65998a285ed00256846f6fcfe09b52d3b8ca1",
+    "AI-INSTALL-GUIDE.md": "826675e5723915d6e22d9387a6739b3fe8587a65e2978653a29a7c5e146269c8"
+  },
+  "repository": {
+    "provider": "github",
+    "namespace": "karim-california",
+    "repo": "inspect-page-deploy",
+    "rawBaseUrl": "https://raw.githubusercontent.com/karim-california/inspect-page-deploy/main"
+  },
+  "gitlabMirror": {
+    "provider": "gitlab",
+    "namespace": "rup-gitlab",
+    "repo": "r-files/inspect-page",
+    "rawBaseUrl": "https://gitlab.com/rup-gitlab/r-files/-/raw/main/inspect-page"
+  },
+  "githubFallback": {
+    "owner": "karim-california",
+    "repo": "inspect-page-v5"
+  }
+}
