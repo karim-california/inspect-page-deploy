@@ -38,7 +38,7 @@ if ($Update) {
     foreach ($u in @($PrimaryInstallUrl, $FallbackInstallUrl)) {
         try {
             $scriptText = [string](irm $u -TimeoutSec 30)
-            if ($scriptText) { break }
+            if ($scriptText) { $scriptText = $scriptText.TrimStart([char]0xFEFF); break }
         } catch { }
     }
     if (-not $scriptText) { throw "Could not fetch Inspect Page installer from GitHub or GitLab mirror." }

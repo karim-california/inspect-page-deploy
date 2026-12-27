@@ -6,7 +6,7 @@
   "manifestVersion": 3,
   "latest": "2.25.0",
   "version": "2.25.0",
-  "releaseDate": "2026-12-27T13:20:05Z",
+  "releaseDate": "2026-12-27T13:22:27Z",
   "assetName": "inspect-page-v2.25.0.zip",
   "assetUrl": "https://raw.githubusercontent.com/karim-california/inspect-page-deploy/main/releases/v2.25.0/inspect-page-v2.25.0.zip",
   "latestZipUrl": "https://raw.githubusercontent.com/karim-california/inspect-page-deploy/main/inspect-page-latest.zip",
@@ -18,7 +18,7 @@
     "install.sh": "582887e9c424d26e3f0dc0858e0ae555247952dfdf8b09cd0c5d265a16c9642e",
     "chrome-installer.py": "d12a3d23be3185c59cd1a65e224d694e49aabc47c9a81b449508da7c6f7a0928",
     "chrome-pin-win.py": "e12ab32b87533f90355f6af3d343452ec96f2cdc027a3bf9352f15c312a43c3d",
-    "manage-inspect-page.ps1": "86b126c0a76ddf4f5974f59993cadea296a421faeebfe9bf4adc4f07dd54b610",
+    "manage-inspect-page.ps1": "9e9af151dea60efd8c65e05974b11c9a29758f7d94bb538ff9afa5627b4bf17f",
     "manage-inspect-page.sh": "b62879c8aa28179a1844239418e65998a285ed00256846f6fcfe09b52d3b8ca1",
     "AI-INSTALL-GUIDE.md": "826675e5723915d6e22d9387a6739b3fe8587a65e2978653a29a7c5e146269c8"
   },
