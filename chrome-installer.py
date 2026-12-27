@@ -81,6 +81,9 @@ def open_state_db(install_root: Path) -> sqlite3.Connection:
             DefaultEmail TEXT NOT NULL DEFAULT '',
             DefaultProfileKey TEXT NOT NULL DEFAULT '',
             IsToolbarPinned INTEGER NOT NULL DEFAULT 0,
+            IsChromeInstalled INTEGER NOT NULL DEFAULT 0,
+            InstalledExtensionId TEXT NOT NULL DEFAULT '',
+            LoadedChromeVersion TEXT NOT NULL DEFAULT '',
             LastUpdatedAtUtc TEXT NOT NULL
         );
         CREATE TABLE IF NOT EXISTS InstallRuns (
@@ -94,10 +97,16 @@ def open_state_db(install_root: Path) -> sqlite3.Connection:
         );
         """
     )
-    try:
-        conn.execute("ALTER TABLE InstallState ADD COLUMN IsToolbarPinned INTEGER NOT NULL DEFAULT 0")
-    except sqlite3.OperationalError:
-        pass
+    for col_ddl in (
+        "ALTER TABLE InstallState ADD COLUMN IsToolbarPinned INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE InstallState ADD COLUMN IsChromeInstalled INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE InstallState ADD COLUMN InstalledExtensionId TEXT NOT NULL DEFAULT ''",
+        "ALTER TABLE InstallState ADD COLUMN LoadedChromeVersion TEXT NOT NULL DEFAULT ''",
+    ):
+        try:
+            conn.execute(col_ddl)
+        except sqlite3.OperationalError:
+            pass
     conn.commit()
     return conn
 
@@ -137,27 +146,58 @@ def _read_json(path: Path) -> dict[str, Any]:
         return {}
 
 
-def _detect_ext_and_dev_mode(prof_dir: Path, ext_path: str) -> tuple[bool, str]:
+def _compute_unpacked_id(ext_path: str) -> str:
+    if not ext_path:
+        return ""
+    import hashlib
+    raw = str(Path(ext_path).resolve())
+    enc = raw.encode("utf-16le") if os.name == "nt" else raw.encode("utf-8")
+    return "".join(chr(ord("a") + int(ch, 16)) for ch in hashlib.sha256(enc).hexdigest()[:32])
+
+
+def _norm_fs_path(raw: str) -> str:
+    try:
+        s = str(Path(raw.strip()).resolve())
+    except OSError:
+        s = raw.strip()
+    norm = s.replace("\\", "/").rstrip("/")
+    return norm.lower() if os.name == "nt" else norm
+
+
+def _detect_ext_and_dev_mode(prof_dir: Path, ext_path: str, saved_ext_id: str = "") -> tuple[bool, str]:
     is_dev = False
     ext_id = ""
-    norm = ext_path.replace("\\", "\\\\") if ext_path else ""
+    want_path = _norm_fs_path(ext_path) if ext_path else ""
+    expected_id = _compute_unpacked_id(ext_path) if ext_path else ""
     for fname in ("Secure Preferences", "Preferences"):
         p = prof_dir / fname
         if not p.is_file():
             continue
-        raw = p.read_text(encoding="utf-8", errors="ignore")
-        if ext_path and (ext_path in raw or (norm and norm in raw)):
-            ext_id = ext_id or "loaded"
         doc = _read_json(p)
         ext_cfg = doc.get("extensions") or {}
-        if isinstance(ext_cfg, dict):
-            ui_cfg = ext_cfg.get("ui") or {}
-            if isinstance(ui_cfg, dict) and ui_cfg.get("developer_mode"):
-                is_dev = True
+        if not isinstance(ext_cfg, dict):
+            continue
+        ui_cfg = ext_cfg.get("ui") or {}
+        if isinstance(ui_cfg, dict) and ui_cfg.get("developer_mode"):
+            is_dev = True
+        settings = ext_cfg.get("settings") or {}
+        if not isinstance(settings, dict):
+            continue
+        for eid, meta in settings.items():
+            if not isinstance(meta, dict):
+                continue
+            mpath = str(meta.get("path", "") or "")
+            if want_path and mpath and _norm_fs_path(mpath) == want_path:
+                ext_id = str(eid)
+                break
+        if not ext_id and expected_id and expected_id in settings:
+            ext_id = expected_id
+        if not ext_id and saved_ext_id and saved_ext_id in settings:
+            ext_id = saved_ext_id
     return is_dev, ext_id
 
 
-def discover_profiles(user_data_override: str = "", ext_path: str = "") -> list[dict[str, Any]]:
+def discover_profiles(user_data_override: str = "", ext_path: str = "", saved_ext_id: str = "") -> list[dict[str, Any]]:
     roots = [("chrome", Path(user_data_override))] if user_data_override else candidate_user_data_dirs()
     out: list[dict[str, Any]] = []
     for kind, root in roots:
@@ -184,7 +224,7 @@ def discover_profiles(user_data_override: str = "", ext_path: str = "") -> list[
                     emails.append(em)
             email = emails[0] if emails else ""
             display = str((info or {}).get("name") or dir_name)
-            is_dev, ext_id = _detect_ext_and_dev_mode(prof_dir, ext_path)
+            is_dev, ext_id = _detect_ext_and_dev_mode(prof_dir, ext_path, saved_ext_id)
             out.append(
                 {
                     "profileKey": f"{kind}:{dir_name}",
@@ -245,15 +285,22 @@ def get_install_state(conn: sqlite3.Connection) -> dict[str, Any]:
             "defaultEmail": "",
             "defaultProfileKey": "",
             "isToolbarPinned": False,
+            "isChromeInstalled": False,
+            "installedExtensionId": "",
+            "loadedChromeVersion": "",
             "lastUpdatedAtUtc": "",
         }
+    keys = row.keys()
     return {
         "installedVersion": row["InstalledVersion"],
         "installedSha256": row["InstalledSha256"],
         "currentDir": row["CurrentDir"],
         "defaultEmail": row["DefaultEmail"],
         "defaultProfileKey": row["DefaultProfileKey"],
-        "isToolbarPinned": bool(row["IsToolbarPinned"]) if "IsToolbarPinned" in row.keys() else False,
+        "isToolbarPinned": bool(row["IsToolbarPinned"]) if "IsToolbarPinned" in keys else False,
+        "isChromeInstalled": bool(row["IsChromeInstalled"]) if "IsChromeInstalled" in keys else False,
+        "installedExtensionId": str(row["InstalledExtensionId"] or "") if "InstalledExtensionId" in keys else "",
+        "loadedChromeVersion": str(row["LoadedChromeVersion"] or "") if "LoadedChromeVersion" in keys else "",
         "lastUpdatedAtUtc": row["LastUpdatedAtUtc"],
     }
 
@@ -265,8 +312,9 @@ def upsert_install_state(conn: sqlite3.Connection, **fields: Any) -> None:
         """
         INSERT INTO InstallState (
             StateKey, InstalledVersion, InstalledSha256, CurrentDir,
-            DefaultEmail, DefaultProfileKey, IsToolbarPinned, LastUpdatedAtUtc
-        ) VALUES ('default', ?, ?, ?, ?, ?, ?, ?)
+            DefaultEmail, DefaultProfileKey, IsToolbarPinned,
+            IsChromeInstalled, InstalledExtensionId, LoadedChromeVersion, LastUpdatedAtUtc
+        ) VALUES ('default', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(StateKey) DO UPDATE SET
             InstalledVersion=excluded.InstalledVersion,
             InstalledSha256=excluded.InstalledSha256,
@@ -274,6 +322,9 @@ def upsert_install_state(conn: sqlite3.Connection, **fields: Any) -> None:
             DefaultEmail=excluded.DefaultEmail,
             DefaultProfileKey=excluded.DefaultProfileKey,
             IsToolbarPinned=excluded.IsToolbarPinned,
+            IsChromeInstalled=excluded.IsChromeInstalled,
+            InstalledExtensionId=excluded.InstalledExtensionId,
+            LoadedChromeVersion=excluded.LoadedChromeVersion,
             LastUpdatedAtUtc=excluded.LastUpdatedAtUtc
         """,
         (
@@ -283,6 +334,9 @@ def upsert_install_state(conn: sqlite3.Connection, **fields: Any) -> None:
             merged["defaultEmail"],
             merged["defaultProfileKey"],
             1 if merged["isToolbarPinned"] else 0,
+            1 if merged["isChromeInstalled"] else 0,
+            merged["installedExtensionId"],
+            merged["loadedChromeVersion"],
             merged["lastUpdatedAtUtc"],
         ),
     )
@@ -404,6 +458,9 @@ def build_status_payload(conn: sqlite3.Connection, install_root: Path, show_emai
         "defaultProfileKey": state["defaultProfileKey"],
         "defaultMaskedEmail": cur_email if show_email else mask_email(cur_email),
         "isLoadedInChrome": is_loaded,
+        "isChromeInstalled": state["isChromeInstalled"] or is_loaded,
+        "installedExtensionId": state["installedExtensionId"],
+        "loadedChromeVersion": state["loadedChromeVersion"],
         "isToolbarPinned": state["isToolbarPinned"],
         "lastUpdatedAtUtc": state["lastUpdatedAtUtc"],
         "stateDbPath": str(install_root / STATE_DB_NAME),
@@ -442,21 +499,26 @@ def main(argv: list[str] | None = None) -> int:
     conn = open_state_db(root)
     try:
         state = get_install_state(conn)
-        profiles = discover_profiles(args.user_data_dir, args.current_dir or state["currentDir"])
+        profiles = discover_profiles(args.user_data_dir, args.current_dir or state["currentDir"], state["installedExtensionId"])
         sync_profiles_db(conn, profiles)
 
         if args.should_update:
             remote = args.remote_sha256.strip().lower()
             is_same = bool(remote and state["installedSha256"] and remote == state["installedSha256"].lower())
             chosen = resolve_target_profile(conn, profiles, email=args.email, profile_dir=args.profile_dir)
-            is_loaded = bool(chosen and chosen.get("extensionId"))
+            is_in_prefs = bool(chosen and chosen.get("extensionId"))
+            is_db_same_prof = bool(chosen and state["isChromeInstalled"] and state["defaultProfileKey"] == chosen["profileKey"])
+            is_loaded = is_in_prefs
             is_need_load = not args.skip_chrome_check and bool(chosen) and not is_loaded
             should = args.force or not is_same or is_need_load
             print(json.dumps({
                 "shouldUpdate": should,
                 "isSameSha": is_same,
                 "isLoadedInChrome": is_loaded,
+                "isChromeInstalled": is_in_prefs or is_db_same_prof,
+                "installedExtensionId": (chosen.get("extensionId") if chosen and chosen.get("extensionId") else state["installedExtensionId"]),
                 "isToolbarPinned": state["isToolbarPinned"],
+                "recommendedAction": "skip" if (not should) else ("refresh" if (is_in_prefs or is_db_same_prof) else "install"),
                 "profileKey": chosen["profileKey"] if chosen else "",
                 "installedSha256": state["installedSha256"],
                 "remoteSha256": remote,
@@ -515,12 +577,16 @@ def main(argv: list[str] | None = None) -> int:
             email_val = (args.email.strip().lower() or (chosen["accountEmail"] if chosen else "") or state["defaultEmail"])
             if email_val and EMAIL_RE.match(email_val):
                 save_default_email(conn, email_val, pkey, args.label)
+            live_ext_id = str(chosen.get("extensionId") or "") if chosen else ""
+            keep_db_installed = bool(state["isChromeInstalled"] and state["defaultProfileKey"] == pkey)
             upsert_install_state(
                 conn,
                 installedVersion=args.version,
                 installedSha256=args.sha256.lower(),
                 currentDir=args.current_dir,
                 defaultProfileKey=pkey,
+                isChromeInstalled=bool(live_ext_id) or keep_db_installed,
+                installedExtensionId=live_ext_id or (state["installedExtensionId"] if keep_db_installed else ""),
             )
             record_run(conn, "install", args.version, pkey, "ok")
             if args.json:
@@ -552,13 +618,28 @@ def main(argv: list[str] | None = None) -> int:
                 print("[Inspect Page] Open chrome://extensions -> Developer mode -> Load unpacked ->", state["currentDir"])
                 return 0
             win_mod = _load_win_helper()
-            is_already = bool(chosen.get("extensionId"))
+            is_already = bool(chosen.get("extensionId")) or bool(state["isChromeInstalled"] and state["defaultProfileKey"] == chosen["profileKey"])
             is_should_pin = not state["isToolbarPinned"]
             if win_mod and os.name == "nt":
-                res = win_mod.load_and_pin_in_windows_chrome(chosen, cur_dir, is_already, is_should_pin, user_data_override=args.user_data_dir)
-                if res.get("isPinned"):
-                    upsert_install_state(conn, isToolbarPinned=True)
-                record_run(conn, "load-chrome", state["installedVersion"], chosen["profileKey"], "ok" if res.get("isOk") else "warn", str(res.get("message", "")))
+                res = win_mod.load_and_pin_in_windows_chrome(
+                    chosen,
+                    cur_dir,
+                    is_already,
+                    is_should_pin,
+                    user_data_override=args.user_data_dir,
+                    saved_ext_id=state["installedExtensionId"],
+                )
+                is_loaded_now = bool(res.get("isLoaded"))
+                resolved_id = str(res.get("extensionId") or state["installedExtensionId"] or "")
+                action_kind = "refresh-chrome" if res.get("action") == "refreshed" else "install-chrome"
+                upsert_install_state(
+                    conn,
+                    isToolbarPinned=True if res.get("isPinned") else state["isToolbarPinned"],
+                    isChromeInstalled=is_loaded_now,
+                    installedExtensionId=resolved_id if is_loaded_now else "",
+                    loadedChromeVersion=state["installedVersion"] if is_loaded_now else state["loadedChromeVersion"],
+                )
+                record_run(conn, action_kind, state["installedVersion"], chosen["profileKey"], "ok" if res.get("isOk") else "warn", str(res.get("message", "")))
                 if not args.quiet:
                     print(f"[Inspect Page] Chrome profile sync ({chosen['profileKey']}): {res.get('message')}")
                     if not res.get("isLoaded"):

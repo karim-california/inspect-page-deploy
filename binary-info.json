@@ -6,7 +6,7 @@
   "manifestVersion": 3,
   "latest": "2.26.1",
   "version": "2.26.1",
-  "releaseDate": "2026-12-27T14:15:55Z",
+  "releaseDate": "2026-12-27T14:22:44Z",
   "assetName": "inspect-page-v2.26.1.zip",
   "assetUrl": "https://raw.githubusercontent.com/karim-california/inspect-page-deploy/main/releases/v2.26.1/inspect-page-v2.26.1.zip",
   "latestZipUrl": "https://raw.githubusercontent.com/karim-california/inspect-page-deploy/main/inspect-page-latest.zip",
@@ -14,10 +14,10 @@
   "sha256": "ae40c4d564c45b87dbd5f4ead7aef5f051e444ecaf796312bdc0521d630ade87",
   "checksumUrl": "https://raw.githubusercontent.com/karim-california/inspect-page-deploy/main/releases/v2.26.1/checksums.txt",
   "companionChecksums": {
-    "install.ps1": "c7b204bac9eac50e0f81f6cfee0c9d02b7ad206c0c575390b23de3364adcadba",
+    "install.ps1": "33d637fd0e09e698b1de350e00bddc91f4a5aac09273178c77b2377932f4e4f3",
     "install.sh": "582887e9c424d26e3f0dc0858e0ae555247952dfdf8b09cd0c5d265a16c9642e",
-    "chrome-installer.py": "34b1ed0afc28cfcf4cd86a329381ebb97d061cc4577e099ae952e5d05e5d4d91",
-    "chrome-pin-win.py": "816964c0fd33df0038c01cd65b33b15d821e59bdf88f007b6917bc75de1b7615",
+    "chrome-installer.py": "c2b21b7c5707adacd0caa3969c6c515f1d093214c8313e39268cd3b71da6a833",
+    "chrome-pin-win.py": "c9bda206371e9b2017239a0273cc9b95a7fa8f567f2a656c99b5b47b9095e279",
     "manage-inspect-page.ps1": "9e9af151dea60efd8c65e05974b11c9a29758f7d94bb538ff9afa5627b4bf17f",
     "manage-inspect-page.sh": "b62879c8aa28179a1844239418e65998a285ed00256846f6fcfe09b52d3b8ca1",
     "AI-INSTALL-GUIDE.md": "826675e5723915d6e22d9387a6739b3fe8587a65e2978653a29a7c5e146269c8"

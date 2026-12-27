@@ -61,6 +61,16 @@ def _is_dev_mode_enabled(prof_dir: Path) -> bool:
     )
 
 
+def _is_ext_id_in_profile(prof_dir: Path, ext_id: str) -> bool:
+    if not ext_id:
+        return False
+    for f in ("Secure Preferences", "Preferences"):
+        st = (_read_json(prof_dir / f).get("extensions") or {}).get("settings")
+        if isinstance(st, dict) and ext_id in st:
+            return True
+    return False
+
+
 def _is_path_in_profile(prof_dir: Path, ext_dir: Path) -> bool:
     want = _norm_path(ext_dir)
     for f in ("Secure Preferences", "Preferences"):
@@ -306,7 +316,7 @@ def _pin_via_puzzle_menu(hwnd: int, prof_dir: Path, ext_id: str) -> bool:
     return ok or is_extension_pinned(prof_dir, ext_id)
 
 
-def load_and_pin_in_windows_chrome(profile: dict[str, Any], ext_dir: Path, is_already_loaded: bool, is_should_pin: bool, user_data_override: str = "") -> dict[str, Any]:
+def load_and_pin_in_windows_chrome(profile: dict[str, Any], ext_dir: Path, is_already_loaded: bool, is_should_pin: bool, user_data_override: str = "", saved_ext_id: str = "") -> dict[str, Any]:
     if sys.platform != "win32":
         return {"isOk": False, "isLoaded": is_already_loaded, "isPinned": False, "message": "Windows-only auto-loader."}
     bkind, prof_dir, ext_id = str(profile.get("browserKind", "chrome")), Path(profile["userDataDir"]) / profile["profileDir"], compute_unpacked_extension_id(ext_dir)
@@ -339,8 +349,17 @@ def load_and_pin_in_windows_chrome(profile: dict[str, Any], ext_dir: Path, is_al
         return {"isOk": False, "isLoaded": _is_path_in_profile(prof_dir, ext_dir), "isPinned": is_extension_pinned(prof_dir, ext_id), "extensionId": ext_id, "message": f"Could not enable Developer mode in {profile['profileKey']}"}
     if is_should_pin:
         _try_uia_invoke(hwnd, "pin new extensions to toolbar", only_if_off=True)
-    detail = "update"
-    if is_already_loaded:
+    is_present_live = (
+        _is_path_in_profile(prof_dir, ext_dir)
+        or _is_ext_id_in_profile(prof_dir, ext_id)
+        or (bool(saved_ext_id) and _is_ext_id_in_profile(prof_dir, saved_ext_id))
+        or _try_uia_invoke(hwnd, ext_id, check_only=True) == "FOUND"
+        or (bool(saved_ext_id) and _try_uia_invoke(hwnd, saved_ext_id, check_only=True) == "FOUND")
+    )
+    action = "refreshed" if (is_already_loaded and is_present_live) or is_present_live else "installed"
+    detail = "update-refresh"
+    if action == "refreshed":
+        # Extension already exists in Chrome — refresh in place via Update, never reinstall!
         if _try_uia_invoke(hwnd, "update", is_exact=True) not in ("OK", "ALREADY_ON"):
             _click_screen(hwnd, rect[0] + 458, rect[1] + 104)
         time.sleep(1.8)
@@ -355,6 +374,7 @@ def load_and_pin_in_windows_chrome(profile: dict[str, Any], ext_dir: Path, is_al
         detail = outcome["detail"]
     is_loaded = any(
         _is_path_in_profile(prof_dir, ext_dir)
+        or _is_ext_id_in_profile(prof_dir, ext_id)
         or _try_uia_invoke(hwnd, ext_id, check_only=True) == "FOUND"
         or (time.sleep(0.5) is not None)
         for _ in range(12)
@@ -362,4 +382,4 @@ def load_and_pin_in_windows_chrome(profile: dict[str, Any], ext_dir: Path, is_al
     is_pinned = any(is_extension_pinned(prof_dir, ext_id) or (time.sleep(0.5) is not None) for _ in range(6))
     if is_should_pin and is_loaded and not is_pinned:
         is_pinned = _pin_via_puzzle_menu(hwnd, prof_dir, ext_id)
-    return {"isOk": is_loaded, "isLoaded": is_loaded, "isPinned": is_pinned, "extensionId": ext_id, "detail": detail, "message": f"Loaded={is_loaded}, Pinned={is_pinned} in {profile['profileKey']} ({detail})"}
+    return {"isOk": is_loaded, "isLoaded": is_loaded, "isPinned": is_pinned, "action": action, "extensionId": ext_id, "detail": detail, "message": f"Action={action}, Loaded={is_loaded}, Pinned={is_pinned} in {profile['profileKey']} ({detail})"}

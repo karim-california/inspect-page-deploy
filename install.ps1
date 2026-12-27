@@ -362,7 +362,7 @@ try {
             try {
                 $chkObj = $chkJson | ConvertFrom-Json
                 if ($chkObj.isSameSha -and -not $chkObj.isLoadedInChrome -and $shouldAutoLoadChrome -and (Test-Path (Join-Path $paths.currentDir "manifest.json"))) {
-                    Write-Info "Inspect Page v$($plan.version) downloaded already — loading into Chrome profile $($chkObj.profileKey)..."
+                    Write-Info "Inspect Page v$($plan.version) downloaded already — checking Chrome profile $($chkObj.profileKey) (refresh if present, install if missing)..."
                     $loadArgs = @($pyHelper, "--install-dir", $paths.baseDir, "--load-chrome", "--current-dir", $paths.currentDir)
                     if ($Email) { $loadArgs += @("--email", $Email) }
                     if ($ProfileDir) { $loadArgs += @("--profile-dir", $ProfileDir) }
