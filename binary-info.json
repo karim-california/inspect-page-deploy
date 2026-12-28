@@ -1,11 +1,41 @@
 {
-  "assetUrl": "https://raw.githubusercontent.com/karim-california/inspect-page-deploy/main/releases/v2.7.9/inspect-page-v2.7.9.zip",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "project": "inspect-page",
+  "displayName": "Inspect Page",
+  "artifactKind": "chrome-extension",
+  "manifestVersion": 3,
+  "latest": "2.29.0",
+  "version": "2.29.0",
+  "releaseDate": "2026-12-28T03:23:12Z",
+  "assetName": "inspect-page-v2.29.0.zip",
+  "assetUrl": "https://raw.githubusercontent.com/karim-california/inspect-page-deploy/main/releases/v2.29.0/inspect-page-v2.29.0.zip",
   "latestZipUrl": "https://raw.githubusercontent.com/karim-california/inspect-page-deploy/main/inspect-page-latest.zip",
-  "checksumUrl": "https://raw.githubusercontent.com/karim-california/inspect-page-deploy/main/releases/v2.7.9/checksums.txt",
+  "sizeBytes": 556412,
+  "sha256": "432e547564da2985df7edde17019af0a7d0b4845d39ca6885a427f6c1b924f6c",
+  "checksumUrl": "https://raw.githubusercontent.com/karim-california/inspect-page-deploy/main/releases/v2.29.0/checksums.txt",
+  "companionChecksums": {
+    "install.ps1": "33d637fd0e09e698b1de350e00bddc91f4a5aac09273178c77b2377932f4e4f3",
+    "install.sh": "582887e9c424d26e3f0dc0858e0ae555247952dfdf8b09cd0c5d265a16c9642e",
+    "chrome-installer.py": "c2b21b7c5707adacd0caa3969c6c515f1d093214c8313e39268cd3b71da6a833",
+    "chrome-pin-win.py": "c9bda206371e9b2017239a0273cc9b95a7fa8f567f2a656c99b5b47b9095e279",
+    "manage-inspect-page.ps1": "9e9af151dea60efd8c65e05974b11c9a29758f7d94bb538ff9afa5627b4bf17f",
+    "manage-inspect-page.sh": "b62879c8aa28179a1844239418e65998a285ed00256846f6fcfe09b52d3b8ca1",
+    "AI-INSTALL-GUIDE.md": "826675e5723915d6e22d9387a6739b3fe8587a65e2978653a29a7c5e146269c8"
+  },
   "repository": {
     "provider": "github",
     "namespace": "karim-california",
     "repo": "inspect-page-deploy",
     "rawBaseUrl": "https://raw.githubusercontent.com/karim-california/inspect-page-deploy/main"
+  },
+  "gitlabMirror": {
+    "provider": "gitlab",
+    "namespace": "rup-gitlab",
+    "repo": "r-files/inspect-page",
+    "rawBaseUrl": "https://gitlab.com/rup-gitlab/r-files/-/raw/main/inspect-page"
+  },
+  "githubFallback": {
+    "owner": "karim-california",
+    "repo": "inspect-page-v5"
   }
 }

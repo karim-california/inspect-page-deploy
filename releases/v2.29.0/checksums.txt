@@ -1,0 +1,2 @@
+432e547564da2985df7edde17019af0a7d0b4845d39ca6885a427f6c1b924f6c  inspect-page-v2.29.0.zip
+432e547564da2985df7edde17019af0a7d0b4845d39ca6885a427f6c1b924f6c  inspect-page-latest.zip
