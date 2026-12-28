@@ -1,0 +1,2 @@
+f5eea182da8012b7fbabca4a2c50abd11b5ce22fe14bc4d6525cf9fb3701c9d5  inspect-page-v2.32.0.zip
+f5eea182da8012b7fbabca4a2c50abd11b5ce22fe14bc4d6525cf9fb3701c9d5  inspect-page-latest.zip
