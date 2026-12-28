@@ -1,0 +1,9 @@
+{
+  "version": "2.31.0",
+  "releasedAt": "2026-12-28T05:14:25Z",
+  "zipUrl": "https://raw.githubusercontent.com/karim-california/inspect-page-deploy/main/inspect-page-latest.zip",
+  "sha256": "8a8108d493b8fb831b4a03d38de29c14a8920c08891c53d431d782b161c0bd6a",
+  "sizeBytes": 604513,
+  "minChromeVersion": "116",
+  "notes": "Inspect Page v2.31.0 release."
+}
